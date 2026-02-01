@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Grocery Kerala - Groceries in Minutes</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Kerala's fastest grocery delivery app. Fresh groceries delivered in 10 minutes across Kerala.">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Go Grocery Kerala">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f8f9fa;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .delivery-location {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .delivery-location:hover {
+            background: #e9ecef;
+        }
+
+        .location-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .location-label {
+            font-size: 11px;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .location-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .search-bar {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 14px 48px 14px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .cart-btn {
+            position: relative;
+            background: #f8f9fa;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #dc3545;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 24px;
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hero-content h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .hero-content p {
+            font-size: 20px;
+            opacity: 0.95;
+            margin-bottom: 32px;
+        }
+
+        .delivery-promise {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 16px 24px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .delivery-time {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        /* Categories */
+        .categories {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #212529;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .category-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #212529;
+            font-size: 14px;
+        }
+
+        /* Products */
+        .products {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+        }
+
+        .product-info {
+            padding: 16px;
+        }
+
+        .delivery-tag {
+            display: inline-block;
+            background: #d4f4dd;
+            color: #0d7832;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .product-quantity {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: #212529;
+            color: white;
+            padding: 60px 24px 24px;
+            margin-top: 80px;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+            opacity: 0.8;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .footer-section ul li:hover {
+            opacity: 1;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            opacity: 0.6;
+        }
+
+        /* PWA Install Button */
+        .pwa-install-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .pwa-install-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .pwa-install-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+        }
+
+        .pwa-install-btn.hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-wrap: wrap;
+            }
+
+            .hero-content h1 {
+                font-size: 32px;
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9999;">
+        <div style="width: 100%; max-width: 420px; margin: 20px;">
+            <!-- Login Card -->
+            <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; padding: 48px 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.2);">
+                <!-- Logo Section -->
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="font-size: 56px; margin-bottom: 12px;">🥥</div>
+                    <h1 style="font-size: 32px; font-weight: 800; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px;">Go Grocery Kerala</h1>
+                    <p style="color: #6c757d; font-size: 14px; margin: 0;">Fresh Groceries Across God's Own Country</p>
+                </div>
+
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; font-weight: 600; color: #212529; margin-bottom: 8px; font-size: 14px;">Username</label>
+                        <input type="text" id="username" placeholder="Enter your username" style="width: 100%; padding: 14px 16px; border: 2px solid #e9ecef; border-radius: 12px; font-size: 15px; transition: all 0.2s; background: #f8f9fa;" onfocus="this.style.borderColor='#667eea'; this.style.background='white';" onblur="this.style.borderColor='#e9ecef'; this.style.background='#f8f9fa';">
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-weight: 600; color: #212529; margin-bottom: 8px; font-size: 14px;">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password" style="width: 100%; padding: 14px 16px; border: 2px solid #e9ecef; border-radius: 12px; font-size: 15px; transition: all 0.2s; background: #f8f9fa;" onfocus="this.style.borderColor='#667eea'; this.style.background='white';" onblur="this.style.borderColor='#e9ecef'; this.style.background='#f8f9fa';">
+                    </div>
+
+                    <!-- Error Message -->
+                    <div id="errorMsg" style="display: none; background: #fee; border: 2px solid #fcc; border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; color: #c00; font-size: 14px; font-weight: 600;"></div>
+
+                    <!-- Attempts Remaining -->
+                    <div id="attemptsMsg" style="display: none; text-align: center; margin-bottom: 16px; color: #6c757d; font-size: 13px; font-weight: 600;"></div>
+
+                    <!-- Login Button -->
+                    <button id="loginBtn" onclick="handleLogin()" style="width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(102, 126, 234, 0.5)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(102, 126, 234, 0.4)';">
+                        🔐 Enter Go Grocery Kerala
+                    </button>
+                </div>
+
+                <!-- Locked Message -->
+                <div id="lockedMsg" style="display: none; text-align: center;">
+                    <div style="font-size: 64px; margin-bottom: 16px;">🔒</div>
+                    <h3 style="color: #dc3545; font-size: 20px; font-weight: 700; margin-bottom: 12px;">Access Denied</h3>
+                    <p style="color: #6c757d; font-size: 14px; margin: 0;">Too many failed attempts. Please try again later.</p>
+                </div>
+
+                <!-- Footer -->
+                <div style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #e9ecef;">
+                    <p style="color: #6c757d; font-size: 12px; margin: 0;">🌴 Serving fresh groceries across Kerala</p>
+                </div>
+            </div>
+
+            <!-- Decorative Elements -->
+            <div style="text-align: center; margin-top: 24px; color: rgba(255, 255, 255, 0.7); font-size: 13px;">
+                <p style="margin: 0;">⚡ 10 Minute Delivery • 🥥 Kerala's Finest Products</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Website Content (Hidden by default) -->
+    <div id="mainContent" style="display: none;">
+    
+    <!-- PWA Install Button -->
+    <div class="pwa-install-container">
+        <button id="pwaInstallBtn" class="pwa-install-btn hidden">
+            📱 Install App
+        </button>
+    </div>
+    
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">🥥 Go Grocery Kerala</div>
+            
+            <div class="delivery-location">
+                <span style="font-size: 20px;">📍</span>
+                <div class="location-text">
+                    <span class="location-label">Delivery in 10 minutes</span>
+                    <span class="location-value">Kochi, Kerala ▾</span>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" placeholder="Search for products...">
+                <span class="search-icon">🔍</span>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-primary">Login</button>
+                <button class="btn cart-btn">
+                    🛒 Cart
+                    <span class="cart-count">3</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1>Fresh Groceries<br>Across Kerala</h1>
+                <p>Kerala's freshest produce, local favorites & essentials delivered to your door</p>
+                <div class="delivery-promise">
+                    <span class="delivery-time">⚡ 10 MIN</span>
+                    <span>Instant Delivery</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="category-grid">
+            <div class="category-card">
+                <div class="category-icon">🥥</div>
+                <div class="category-name">Coconut Products</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🌶️</div>
+                <div class="category-name">Spices & Masala</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🍌</div>
+                <div class="category-name">Kerala Fruits</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🥬</div>
+                <div class="category-name">Fresh Vegetables</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🍚</div>
+                <div class="category-name">Rice & Grains</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🐟</div>
+                <div class="category-name">Fish & Seafood</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🫖</div>
+                <div class="category-name">Tea & Coffee</div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🍪</div>
+                <div class="category-name">Kerala Snacks</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kerala Cities -->
+    <section class="categories">
+        <h2 class="section-title">🌴 Serving Across Kerala</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px;">
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Kochi</div>
+                <div style="font-size: 13px; color: #6c757d;">Ernakulam District</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Thiruvananthapuram</div>
+                <div style="font-size: 13px; color: #6c757d;">Capital City</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Kozhikode</div>
+                <div style="font-size: 13px; color: #6c757d;">Malabar Region</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Thrissur</div>
+                <div style="font-size: 13px; color: #6c757d;">Cultural Capital</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Kollam</div>
+                <div style="font-size: 13px; color: #6c757d;">Cashew Capital</div>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 12px; text-align: center; border: 2px solid #e9ecef;">
+                <div style="font-size: 24px; font-weight: 700; color: #667eea; margin-bottom: 4px;">Kannur</div>
+                <div style="font-size: 13px; color: #6c757d;">Looms & Theyyam</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="products">
+        <h2 class="section-title">Popular Kerala Products</h2>
+        <div class="product-grid">
+            <div class="product-card">
+                <div class="product-image">🥥</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Fresh Coconut</div>
+                    <div class="product-quantity">1 piece</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹35</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🍚</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Kerala Matta Rice</div>
+                    <div class="product-quantity">1 kg</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹75</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🌶️</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Kerala Red Chilli</div>
+                    <div class="product-quantity">100 g</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹48</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🍌</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Nendran Banana</div>
+                    <div class="product-quantity">1 dozen</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹60</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🫚</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Fresh Ginger</div>
+                    <div class="product-quantity">200 g</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹40</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🫖</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Kerala Tea Powder</div>
+                    <div class="product-quantity">250 g</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹120</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🐟</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Fresh Mackerel</div>
+                    <div class="product-quantity">500 g</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹180</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-image">🥭</div>
+                <div class="product-info">
+                    <span class="delivery-tag">10 MINS</span>
+                    <div class="product-name">Kerala Mangoes</div>
+                    <div class="product-quantity">1 kg</div>
+                    <div class="product-footer">
+                        <div class="product-price">₹150</div>
+                        <button class="add-btn">ADD</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About Go Grocery Kerala</h3>
+                <ul>
+                    <li>About Us</li>
+                    <li>Careers</li>
+                    <li>Press</li>
+                    <li>Blog</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>For Customers</h3>
+                <ul>
+                    <li>Track Order</li>
+                    <li>Help & Support</li>
+                    <li>Return Policy</li>
+                    <li>Terms of Service</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>For Partners</h3>
+                <ul>
+                    <li>Partner With Us</li>
+                    <li>Local Farmers</li>
+                    <li>Fishermen Co-ops</li>
+                    <li>Delivery Partners</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Download App</h3>
+                <ul>
+                    <li>📱 iOS App</li>
+                    <li>🤖 Android App</li>
+                    <li>Follow Us</li>
+                    <li>📧 Subscribe Newsletter</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Go Grocery Kerala. All rights reserved. | Serving Fresh Groceries Across Kerala in 10 Minutes</p>
+        </div>
+    </footer>
+    </div>
+    <!-- End Main Content -->
+
+    <!-- Login Authentication Script -->
+    <script>
+        let loginAttempts = 0;
+        const maxAttempts = 3;
+        const correctUsername = "pranav$";
+        const correctPassword = "123";
+
+        // Allow Enter key to submit
+        document.getElementById('username').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const attemptsMsg = document.getElementById('attemptsMsg');
+            const loginForm = document.getElementById('loginForm');
+            const lockedMsg = document.getElementById('lockedMsg');
+
+            // Clear previous errors
+            errorMsg.style.display = 'none';
+
+            // Validate credentials
+            if (username === correctUsername && password === correctPassword) {
+                // Successful login
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                document.body.style.overflow = 'auto';
+            } else {
+                // Failed login
+                loginAttempts++;
+                const remainingAttempts = maxAttempts - loginAttempts;
+
+                if (remainingAttempts > 0) {
+                    errorMsg.textContent = '❌ Invalid username or password!';
+                    errorMsg.style.display = 'block';
+                    attemptsMsg.textContent = `⚠️ ${remainingAttempts} attempt${remainingAttempts > 1 ? 's' : ''} remaining`;
+                    attemptsMsg.style.display = 'block';
+                    
+                    // Shake animation
+                    const loginCard = errorMsg.parentElement;
+                    loginCard.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        loginCard.style.animation = '';
+                    }, 500);
+
+                    // Clear password field
+                    document.getElementById('password').value = '';
+                } else {
+                    // Lock the user out
+                    loginForm.style.display = 'none';
+                    lockedMsg.style.display = 'block';
+                }
+            }
+        }
+
+        // Add shake animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+                20%, 40%, 60%, 80% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Prevent body scroll when login page is shown
+        document.body.style.overflow = 'hidden';
+    </script>
+
+    <!-- PWA Installation Script -->
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered:', reg))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwaInstallBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            // Show install button
+            installBtn.classList.remove('hidden');
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) {
+                return;
+            }
+            // Show the install prompt
+            deferredPrompt.prompt();
+            // Wait for the user to respond to the prompt
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to the install prompt: ${outcome}`);
+            // Clear the deferredPrompt
+            deferredPrompt = null;
+            // Hide the install button
+            installBtn.classList.add('hidden');
+        });
+
+        // Hide button if app is already installed
+        window.addEventListener('appinstalled', () => {
+            installBtn.classList.add('hidden');
+            deferredPrompt = null;
+        });
+    </script>
+
+    <script>
+        // Add simple interactivity
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.textContent = 'ADDED ✓';
+                this.style.background = '#28a745';
+                
+                // Update cart count
+                const cartCount = document.querySelector('.cart-count');
+                cartCount.textContent = parseInt(cartCount.textContent) + 1;
+                
+                setTimeout(() => {
+                    this.textContent = 'ADD';
+                    this.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                }, 1500);
+            });
+        });
+
+        // Category card click
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                alert('Category: ' + this.querySelector('.category-name').textContent);
+            });
+        });
+
+        // Product card click (excluding add button)
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('add-btn')) {
+                    const productName = this.querySelector('.product-name').textContent;
+                    alert('Viewing: ' + productName);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
